@@ -96,6 +96,21 @@
   .login-panel .btn-p:active{background:#76121F;opacity:1}
   .login-panel .btn-p:disabled{background:#E8E8ED;color:var(--text-3);transform:none}
   .login-panel .btn-p:focus-visible{outline:2px solid rgba(158,27,47,.45);outline-offset:2px}
+  /* 房贷计算器：次要工具入口，自动宽度小胶囊，明显低于登录按钮的视觉权重 */
+  .login-panel .tool-entry{
+    width:max-content;max-width:100%;height:34px;margin-top:22px;padding:0 12px;
+    display:inline-flex;align-items:center;gap:7px;
+    font-size:13px;font-weight:400;letter-spacing:0;
+    color:#9E1B2F;background:transparent;border:1px solid rgba(158,27,47,.22);
+    border-radius:980px;text-decoration:none;
+    transition:background .18s ease,border-color .18s ease;
+    -webkit-tap-highlight-color:transparent}
+  .login-panel .tool-entry:hover{background:rgba(158,27,47,.06);border-color:rgba(158,27,47,.40)}
+  .login-panel .tool-entry:active{background:rgba(158,27,47,.12)}
+  .login-panel .tool-entry:focus-visible{outline:2px solid rgba(158,27,47,.35);outline-offset:2px}
+  .login-panel .tool-entry svg{width:14px;height:14px;flex:none;stroke:currentColor;fill:none;
+    stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .login-panel .tool-entry .ext{width:12px;height:12px;opacity:.45;margin-left:1px}
   .login-meta{margin-top:24px;font-size:11px;line-height:1.6;color:var(--text-3);text-align:center}
   .warn,.ok{border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.75;margin-top:14px}
   .warn{background:rgba(255,149,0,.12);color:#B25000}
@@ -349,6 +364,10 @@
     /* ── 登录页：一屏放下（沿用全局 19/16/13/11 字号与 8/24 间距） ── */
     #loginView{padding:8px;align-items:center}
     .login-shell{border-radius:18px;box-shadow:0 12px 44px rgba(0,0,0,.16)}
+    .login-brand{padding:16px 18px}
+    .login-panel{padding:18px}
+    .login-panel .lead{margin-bottom:16px}
+    .login-meta{margin-top:14px}
 
     /* ── 顶栏：毛玻璃一行 ≤56px ── */
     header{position:sticky;top:0;z-index:40;flex-wrap:nowrap;gap:8px;
@@ -540,6 +559,11 @@
         <label><span>登录名</span><input id="loginPhone" type="text" placeholder="手机号或用户名" autocomplete="username"></label>
         <label><span>密码</span><input id="loginPw" type="password" placeholder="密码" autocomplete="current-password"></label>
         <button id="btnLogin" class="btn-p">登录</button>
+        <a id="btnCalc" class="tool-entry" href="https://cere-hy.github.io/fangdai/" target="_blank" rel="noopener noreferrer" aria-label="在新标签页打开房贷计算器">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M8 7h8M8 11h2M14 11h2M8 15h2M14 15h2M10.5 18h3"/></svg>
+          <span>房贷计算器</span>
+          <svg class="ext" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg>
+        </a>
       </div>
       <div class="login-meta">账号由主管统一开通 · 手机号登录无需@后缀 · 无账号请联系管理员</div>
       <!-- 安全：登录页不提供任何自助注册入口；首个管理员只能在 Supabase Dashboard 手工创建。
@@ -719,7 +743,7 @@
   }
 </script>
 <script src="config.js"></script>
-<script src="app.js?v=20261116h"></script>
+<script src="app.js?v=20261116i"></script>
 
 <!-- 移动端 ≡ 菜单开合：纯展示逻辑，不读写任何业务数据（唯一新增的 JS） -->
 <script>
