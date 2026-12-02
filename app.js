@@ -725,7 +725,7 @@
     var items = [
       ['业务总数', total + ' 单'],
       ['合同总价(万)', contract.toFixed(2)],
-      ['贷款金额(万)', loan.toFixed(2)],
+      [isNew ? '抵押金额(万)' : '贷款金额(万)', loan.toFixed(2)],
       [isNew ? '已放款' : '已结账', settled + ' 单'],
       [isNew ? '未放款' : '未结账', (total - settled) + ' 单']
     ];
@@ -763,8 +763,17 @@
       cols.push(COLUMNS[0]);   // COLUMNS[0] = 业务编号，紧挨「操作」列
     }
     var pinCls = function (c) { return isMobile && c.k === 'customer_name' ? 'pin-l ' : ''; };
+    // 一手房仅改显示列名：贷款金额→抵押金额、备注→备注/商贷金额。
+    // 只作用于表头文案；COLUMNS 原数组不动，CSV 导出表头/数据保持一致。
+    var colName = function (c) {
+      if (currentLine === 'new_house') {
+        if (c.k === 'loan_amount') return '抵押金额(万)';
+        if (c.k === 'remark') return '备注/商贷金额';
+      }
+      return c.n;
+    };
     var head = cols.map(function (c) {
-      return '<th class="' + pinCls(c) + '">' + esc(c.n) + '</th>';
+      return '<th class="' + pinCls(c) + '">' + esc(colName(c)) + '</th>';
     }).join('') +
       (canEdit ? '<th id="thAction">操作</th>' : '');
     var body = viewRows.map(function (row) {
@@ -1184,14 +1193,16 @@
       fld('物业地址', inp('f_property_address', row ? row.property_address : '')) +
       fld('合同总价(万)', inp('f_contract_amount', row ? row.contract_amount : '', 'number', 'step="0.01" min="0"')) +
       fld('贷款类型', '<select id="f_loan_type">' + opts(OPTIONS.loan_type, row ? row.loan_type : '', '请选择') + '</select>') +
-      fld('贷款金额(万)', inp('f_loan_amount', row ? row.loan_amount : '', 'number', 'step="0.01" min="0"')) +
+      fld(currentLine === 'new_house' ? '抵押金额(万)' : '贷款金额(万)',
+          inp('f_loan_amount', row ? row.loan_amount : '', 'number', 'step="0.01" min="0"')) +
       fld('客户经理 *', '<input id="f_manager_name" value="' + esc(managerVal) + '"' + (locked ? ' disabled' : ' list="managerList"') + '>', locked ? '已锁定为本人，前端与数据库双重锁定' : '可选择已有经理，也可手填新姓名') +
       fld('录入人', '<input id="f_created_by" value="' + esc(createdByVal) + '"' + (locked ? ' disabled' : '') + '>', locked ? '已锁定为本人' : '') +
       fld('当前进度', '<select id="f_progress">' + opts(OPTIONS.progress, row ? row.progress : '', '请选择') + '</select>') +
       fld('缺件清单', inp('f_missing_docs', row ? row.missing_docs : '')) +
       fld('结账状态', '<select id="f_settle_status">' + opts(OPTIONS.settle_status, row ? row.settle_status : '未结账') + '</select>',
           null, currentLine === 'new_house' ? 'line-hide' : '') +
-      fld('备注', inp('f_remark', row ? row.remark : '')) +
+      fld(currentLine === 'new_house' ? '备注/商贷金额' : '备注',
+          inp('f_remark', row ? row.remark : '')) +
       '</div>';
 
     openModal(isNew ? '新增签单' : '编辑签单 #' + id, h, async function () {
