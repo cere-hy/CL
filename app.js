@@ -725,7 +725,7 @@
     var items = [
       ['业务总数', total + ' 单'],
       ['合同总价(万)', contract.toFixed(2)],
-      [isNew ? '抵押金额(万)' : '贷款金额(万)', loan.toFixed(2)],
+      [isNew ? '抵押金额(万)' : '商贷金额(万)', loan.toFixed(2)],
       [isNew ? '已放款' : '已结账', settled + ' 单'],
       [isNew ? '未放款' : '未结账', (total - settled) + ' 单']
     ];
@@ -763,13 +763,11 @@
       cols.push(COLUMNS[0]);   // COLUMNS[0] = 业务编号，紧挨「操作」列
     }
     var pinCls = function (c) { return isMobile && c.k === 'customer_name' ? 'pin-l ' : ''; };
-    // 一手房仅改显示列名：贷款金额→抵押金额、备注→备注/商贷金额。
-    // 只作用于表头文案；COLUMNS 原数组不动，CSV 导出表头/数据保持一致。
+    // 仅改显示列名（COLUMNS 原数组不动，CSV 导出表头/数据保持一致）：
+    // 一手房 贷款金额→抵押金额、备注→备注/商贷金额；二手房 贷款金额→商贷金额。
     var colName = function (c) {
-      if (currentLine === 'new_house') {
-        if (c.k === 'loan_amount') return '抵押金额(万)';
-        if (c.k === 'remark') return '备注/商贷金额';
-      }
+      if (c.k === 'loan_amount') return currentLine === 'new_house' ? '抵押金额(万)' : '商贷金额(万)';
+      if (currentLine === 'new_house' && c.k === 'remark') return '备注/商贷金额';
       return c.n;
     };
     var head = cols.map(function (c) {
@@ -1193,7 +1191,7 @@
       fld('物业地址', inp('f_property_address', row ? row.property_address : '')) +
       fld('合同总价(万)', inp('f_contract_amount', row ? row.contract_amount : '', 'number', 'step="0.01" min="0"')) +
       fld('贷款类型', '<select id="f_loan_type">' + opts(OPTIONS.loan_type, row ? row.loan_type : '', '请选择') + '</select>') +
-      fld(currentLine === 'new_house' ? '抵押金额(万)' : '贷款金额(万)',
+      fld(currentLine === 'new_house' ? '抵押金额(万)' : '商贷金额(万)',
           inp('f_loan_amount', row ? row.loan_amount : '', 'number', 'step="0.01" min="0"')) +
       fld('客户经理 *', '<input id="f_manager_name" value="' + esc(managerVal) + '"' + (locked ? ' disabled' : ' list="managerList"') + '>', locked ? '已锁定为本人，前端与数据库双重锁定' : '可选择已有经理，也可手填新姓名') +
       fld('录入人', '<input id="f_created_by" value="' + esc(createdByVal) + '"' + (locked ? ' disabled' : '') + '>', locked ? '已锁定为本人' : '') +
